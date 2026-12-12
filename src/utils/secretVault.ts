@@ -6,8 +6,8 @@
 //   la vérification de la devinette de Mr White, et le dévoilement
 //   complet en fin de partie.
 // • Jamais dans l'URL, jamais dans l'état React public.
-// • Persisté en sessionStorage (pour survivre à un rafraîchissement
-//   accidentel) sous forme encodée : pas de la cryptographie, juste
+// • Persisté en localStorage (pour survivre à un téléphone éteint ou
+//   à l'appli fermée) sous forme encodée : pas de la cryptographie, juste
 //   pour qu'aucun mot ne soit lisible en clair d'un coup d'œil.
 // ─────────────────────────────────────────────────────────────
 import type { GameOptions, Role, RoleCard, SecretData } from '../types';
@@ -34,18 +34,18 @@ function decode(raw: string): SecretData | null {
 
 export function sealSecret(s: SecretData): void {
   secret = s;
-  writeRaw(KEYS.vault, encode(s), 'session');
+  writeRaw(KEYS.vault, encode(s));
 }
 
 export function restoreSecret(): boolean {
-  const raw = readRaw(KEYS.vault, 'session');
+  const raw = readRaw(KEYS.vault);
   secret = raw ? decode(raw) : null;
   return secret !== null;
 }
 
 export function clearSecret(): void {
   secret = null;
-  removeKey(KEYS.vault, 'session');
+  removeKey(KEYS.vault);
 }
 
 function must(): SecretData {

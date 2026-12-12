@@ -1,23 +1,27 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronRight, Gavel, Mic, Pause, Play, RotateCcw, Skull, Vote } from 'lucide-react';
+import { ChevronRight, Hand, Mic, Pause, Play, RotateCcw, Skull, Vote } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Screen, TopBar } from '../components/layout';
 import { RolePill } from '../components/roles';
-import { Avatar, Button, Card, ConfirmModal, Modal } from '../components/ui';
+import { Avatar, Button, Card } from '../components/ui';
 import { useGame } from '../hooks/useGame';
+import { KEYS, readJSON, writeJSON } from '../utils/storage';
 
 /** Phase de discussion : tour de parole guidé, puis passage au vote. */
 export function GamePage() {
-  const { game, goToVote, eliminate } = useGame();
+  const { game, goToVote } = useGame();
   const g = game!;
   const order = g.speakingOrder.map((id) => g.players.find((p) => p.id === id)!).filter((p) => p?.alive);
-  const [current, setCurrent] = useState(0);
+  // Orateur courant mémorisé : reprise au bon joueur si le téléphone s'éteint.
+  const speakerKey = `${g.id}-${g.round}`;
+  const [current, setCurrent] = useState(() => {
+    const v = readJSON<{ key: string; i: number } | null>(KEYS.speaker, null);
+    return v && v.key === speakerKey ? v.i : 0;
+  });
+  useEffect(() => writeJSON(KEYS.speaker, { key: speakerKey, i: current }), [speakerKey, current]);
   const allSpoke = current >= order.length;
   const timer = g.settings.options.speakingTimer;
-  const [directPick, setDirectPick] = useState<string | null>(null);
-  const [showDirect, setShowDirect] = useState(false);
 
-  useEffect(() => setCurrent(0), [g.round]);
 
   const speaker = order[current];
   const eliminated = g.eliminations.map((e) => ({ e, p: g.players.find((p) => p.id === e.playerId)! }));
@@ -30,18 +34,20 @@ export function GamePage() {
             <Button size="xl" block icon={<ChevronRight size={22} />} onClick={() => setCurrent((c) => c + 1)} data-testid="next-speaker">
               {current === order.length - 1 ? 'DERNIER INDICE DONNÉ' : 'INDICE SUIVANT'}
             </Button>
-          ) : g.settings.options.votesEnabled ? (
-            <Button size="xl" block icon={<Vote size={22} />} onClick={goToVote} data-testid="go-vote">
-              PASSER AU VOTE
-            </Button>
           ) : (
-            <Button size="xl" block icon={<Gavel size={22} />} onClick={() => setShowDirect(true)} data-testid="go-direct">
-              DÉSIGNER L’ÉLIMINÉ
+            <Button
+              size="xl"
+              block
+              icon={g.settings.options.votesEnabled ? <Vote size={22} /> : <Hand size={22} />}
+              onClick={goToVote}
+              data-testid="go-vote"
+            >
+              {g.settings.options.votesEnabled ? 'PASSER AU VOTE' : 'VOTE À MAIN LEVÉE'}
             </Button>
           )}
           {!allSpoke && (
             <Button variant="ghost" size="md" block onClick={() => setCurrent(order.length)} data-testid="skip-turns">
-              Passer directement {g.settings.options.votesEnabled ? 'au vote' : 'à l’élimination'}
+              Passer directement au vote
             </Button>
           )}
         </div>
@@ -63,13 +69,13 @@ export function GamePage() {
           exit={{ opacity: 0, scale: 0.95 }}
           className="glass relative mb-5 overflow-hidden rounded-[2rem] p-6 text-center"
         >
-          <div className="absolute inset-x-0 -top-24 mx-auto h-48 w-48 rounded-full bg-violet-500/30 blur-3xl" />
+          <div className="absolute inset-x-0 -top-24 mx-auto h-48 w-48 rounded-full bg-amber-500/30 blur-3xl" />
           {!allSpoke && speaker ? (
             <div className="relative">
-              <p className="mb-4 flex items-center justify-center gap-2 text-xs font-semibold tracking-[0.25em] text-violet-300 uppercase">
+              <p className="mb-4 flex items-center justify-center gap-2 text-xs font-semibold tracking-[0.25em] text-amber-300 uppercase">
                 <Mic size={14} /> À toi de parler
               </p>
-              <Avatar name={speaker.name} size={76} className="mx-auto ring-4 ring-violet-400/30" />
+              <Avatar name={speaker.name} size={76} className="mx-auto ring-4 ring-amber-400/30" />
               <h2 className="mt-3 font-display text-4xl font-black break-words" data-testid="speaker-name">
                 {speaker.name}
               </h2>
@@ -80,7 +86,7 @@ export function GamePage() {
             <div className="relative py-4">
               <p className="text-5xl">🗳️</p>
               <h2 className="mt-3 font-display text-2xl font-black">Tout le monde a parlé</h2>
-              <p className="mt-1 text-sm text-slate-400">Débattez, puis {g.settings.options.votesEnabled ? 'votez' : 'désignez un suspect'} !</p>
+              <p className="mt-1 text-sm text-slate-400">Débattez, puis {g.settings.options.votesEnabled ? 'votez' : 'votez à main levée'} !</p>
             </div>
           )}
         </motion.div>
@@ -94,14 +100,14 @@ export function GamePage() {
             <li
               key={p.id}
               className={`flex items-center gap-3 rounded-xl px-3 py-2 transition ${
-                i === current ? 'bg-violet-500/15 ring-1 ring-violet-400/40' : i < current ? 'opacity-45' : ''
+                i === current ? 'bg-amber-500/15 ring-1 ring-amber-400/40' : i < current ? 'opacity-45' : ''
               }`}
             >
               <span className="w-5 text-center font-display text-sm font-bold text-slate-500">{i + 1}</span>
               <Avatar name={p.name} size={30} />
               <span className="flex-1 truncate font-medium">{p.name}</span>
               {i < current && <span className="text-xs text-emerald-400">✓</span>}
-              {i === current && <Mic size={14} className="text-violet-300" />}
+              {i === current && <Mic size={14} className="text-amber-300" />}
             </li>
           ))}
         </ol>
@@ -131,41 +137,6 @@ export function GamePage() {
         </Card>
       )}
 
-      {/* Élimination à main levée (votes désactivés) */}
-      <Modal open={showDirect && !directPick} onClose={() => setShowDirect(false)} title="Qui est éliminé ?">
-        <p className="mb-3 text-sm text-slate-300">Votez à main levée, puis touchez le joueur désigné.</p>
-        <div className="grid grid-cols-2 gap-2">
-          {g.players
-            .filter((p) => p.alive)
-            .map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setDirectPick(p.id)}
-                data-testid={`direct-${p.name}`}
-                className="flex items-center gap-2 rounded-xl bg-white/5 p-2.5 text-left hover:bg-white/10"
-              >
-                <Avatar name={p.name} size={28} />
-                <span className="truncate text-sm font-medium text-white">{p.name}</span>
-              </button>
-            ))}
-        </div>
-      </Modal>
-      <ConfirmModal
-        open={!!directPick}
-        onCancel={() => setDirectPick(null)}
-        onConfirm={() => {
-          const id = directPick!;
-          setDirectPick(null);
-          setShowDirect(false);
-          eliminate(id, 'direct');
-        }}
-        title={`Éliminer ${g.players.find((p) => p.id === directPick)?.name ?? ''} ?`}
-        confirmLabel="Éliminer"
-        variant="danger"
-      >
-        Son rôle sera révélé à tout le monde.
-      </ConfirmModal>
     </Screen>
   );
 }
@@ -193,7 +164,7 @@ function SpeakTimer({ seconds }: { seconds: number }) {
             cx="32"
             cy="32"
             r={r}
-            stroke={left <= 5 ? '#f43f5e' : '#a78bfa'}
+            stroke={left <= 5 ? '#f43f5e' : '#fbbf24'}
             strokeWidth="5"
             fill="none"
             strokeLinecap="round"

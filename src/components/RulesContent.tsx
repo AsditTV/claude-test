@@ -38,7 +38,7 @@ export function RulesContent({ compact }: { compact?: boolean }) {
       <ol className="space-y-2.5">
         {RULES.map((r, i) => (
           <li key={i} className="flex gap-3">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-violet-500 to-blue-500 font-display text-sm font-bold text-white">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 font-display text-sm font-bold text-white">
               {i + 1}
             </span>
             <span className="pt-0.5 text-[15px] leading-snug text-slate-300">{r}</span>

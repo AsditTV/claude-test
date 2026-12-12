@@ -35,7 +35,7 @@ src/
 
 - `utils/secretVault.ts` est le **seul** module qui détient les rôles et les mots. Il n'expose que : la carte d'un joueur, le rôle d'un joueur éliminé, la vérification de la devinette de Mr White, et le dévoilement complet sur l'écran de résultats.
 - L'état React public (`GameState`) ne contient jamais de mot ni le rôle d'un joueur encore en jeu.
-- Navigation par état : rien dans l'URL. Le secret est conservé en `sessionStorage` sous forme encodée (pour survivre à un rafraîchissement), jamais en clair.
+- Navigation par état : rien dans l'URL. La partie en cours (état public, secret encodé, vote en cours, orateur courant) est conservée en `localStorage` : elle survit à un rafraîchissement, à la fermeture de l'onglet ou à l'extinction du téléphone. Le secret n'est jamais stocké en clair.
 - La carte de rôle n'est insérée dans le DOM que pendant la révélation (appui long requis), et retirée dès qu'elle est masquée ou validée.
 
 ## Ajouter des mots
@@ -49,4 +49,5 @@ Les joueurs peuvent aussi ajouter leurs propres paires dans l'app (« Mes mots �
 - **Civils** : plus aucun Undercover ni Mr White en jeu.
 - **Imposteurs** : (Undercover + Mr White en jeu) ≥ civils en jeu. Victoire « Undercover », « Mr White » ou commune selon qui survit.
 - **Mr White** éliminé : une tentative pour deviner le mot des civils (accents, casse, articles et une faute de frappe tolérés). S'il trouve, il gagne immédiatement ; sinon la partie continue.
+- **Deux types de vote** : *secret* (chacun vote à son tour sur le téléphone) ou *à main levée* (compte à rebours, tout le monde pointe le suspect en même temps, on touche le plus désigné — pas besoin de passer le téléphone).
 - **Égalité** au vote : second vote entre les ex æquo, puis tirage au sort si l'égalité persiste.

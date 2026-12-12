@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useMemo } from 'react';
 
-const COLORS = ['#a78bfa', '#818cf8', '#60a5fa', '#f472b6', '#fbbf24', '#34d399', '#f8fafc'];
+const COLORS = ['#fbbf24', '#fb923c', '#f59e0b', '#f472b6', '#2dd4bf', '#38bdf8', '#f8fafc'];
 
 export function Confetti({ count = 70 }: { count?: number }) {
   const pieces = useMemo(

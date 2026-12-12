@@ -98,8 +98,8 @@ export function ResultsPage() {
 
       {/* Mots */}
       <div className="mb-4 grid grid-cols-2 gap-3">
-        <WordCard label="Mot des civils" word={secret.civilWord} className="from-sky-500/25 to-blue-600/10 ring-sky-400/30" testId="civil-word" />
-        <WordCard label="Mot undercover" word={secret.undercoverWord} className="from-rose-500/25 to-fuchsia-600/10 ring-rose-400/30" testId="undercover-word" />
+        <WordCard label="Mot des civils" word={secret.civilWord} className="from-sky-500/25 to-teal-600/10 ring-sky-400/30" testId="civil-word" />
+        <WordCard label="Mot undercover" word={secret.undercoverWord} className="from-rose-500/25 to-rose-600/10 ring-rose-400/30" testId="undercover-word" />
       </div>
       <p className="mb-4 text-center text-xs text-slate-500">
         {secret.categoryName} · {g.round} manche{g.round > 1 ? 's' : ''} · {duration} min

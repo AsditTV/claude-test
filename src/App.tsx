@@ -7,6 +7,7 @@ import { NavContext, type Screen } from './hooks/useNav';
 import { CustomWordsPage } from './pages/CustomWordsPage';
 import { DistributionPage } from './pages/DistributionPage';
 import { GamePage } from './pages/GamePage';
+import { HandVotePage } from './pages/HandVotePage';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomePage } from './pages/HomePage';
 import { MrWhiteGuessPage } from './pages/MrWhiteGuessPage';
@@ -44,7 +45,7 @@ function Router() {
         page = <GamePage />;
         break;
       case 'vote':
-        page = <VotePage />;
+        page = game.settings.options.votesEnabled ? <VotePage /> : <HandVotePage />;
         break;
       case 'reveal':
         page = <RevealPage />;

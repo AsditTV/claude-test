@@ -35,7 +35,7 @@ interface GameApi {
 const GameContext = createContext<GameApi | null>(null);
 
 function loadSavedGame(): GameState | null {
-  const g = readJSON<GameState | null>(KEYS.game, null, 'session');
+  const g = readJSON<GameState | null>(KEYS.game, null);
   if (g && restoreSecret()) return g;
   return null;
 }
@@ -43,10 +43,14 @@ function loadSavedGame(): GameState | null {
 export function GameProvider({ children }: { children: ReactNode }) {
   const [game, setGame] = useState<GameState | null>(loadSavedGame);
 
-  // Persistance de l'état PUBLIC (le secret est géré par le coffre).
+  // Persistance de l'état PUBLIC dans localStorage (le secret est géré par le coffre) :
+  // la partie survit à un téléphone éteint, à l'appli fermée ou au navigateur quitté.
   useEffect(() => {
-    if (game) writeJSON(KEYS.game, game, 'session');
-    else removeKey(KEYS.game, 'session');
+    if (game) writeJSON(KEYS.game, game);
+    else {
+      removeKey(KEYS.game);
+      removeKey(KEYS.vote);
+    }
   }, [game]);
 
   const startGame = useCallback((settings: GameSettings) => {

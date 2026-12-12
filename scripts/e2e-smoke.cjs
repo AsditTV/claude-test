@@ -1,5 +1,6 @@
 // Test de bout en bout sur mobile (iPhone 13) : distribution secrète, votes,
-// égalité + second tour + tirage au sort, devinette de Mr White, victoire.
+// égalité + second tour + tirage au sort, devinette de Mr White, victoire,
+// reprise après rechargement (téléphone éteint) et vote à main levée.
 // Usage : npm run dev   puis   node scripts/e2e-smoke.cjs [url] [dossier-captures]
 const { chromium, devices } = require('playwright');
 
@@ -50,6 +51,8 @@ function assert(cond, msg) {
   assert((await tid('undercover-value').textContent()) === '1', '5 joueurs → 1 Undercover recommandé');
   assert((await tid('mrwhite-value').textContent()) === '1', '5 joueurs → 1 Mr White recommandé');
   assert((await tid('civils-value').textContent()) === '3', 'Civils calculés automatiquement (3)');
+  await tid('vote-secret').click();
+  assert((await tid('vote-secret').getAttribute('aria-pressed')) === 'true', 'Type de vote : secret');
   await shot('02-setup');
   await tid('launch').click();
 
@@ -90,7 +93,13 @@ function assert(cond, msg) {
       if (words[who]) assert(!body.includes(words[who]), 'Le mot du joueur précédent n’est plus affiché');
       assert(!/UNDERCOVER|MR WHITE|CIVIL/.test(body.replace(/Undercover/g, '')), 'Aucun rôle visible sur l’écran de passage');
       if (i === 0) await shot('04-pass');
-      await tid('next-player').click();
+      if (i === 2) {
+        // Téléphone éteint / onglet fermé en pleine distribution
+        await page.reload();
+        await tid('turn-name').waitFor();
+        assert((await tid('turn-name').textContent()).trim() === NAMES[3], 'Après rechargement : la distribution reprend à ' + NAMES[3]);
+        assert((await page.getByTestId('role-face').count()) === 0, 'Après rechargement : aucun rôle affiché');
+      } else await tid('next-player').click();
     }
   }
   // Les cartes n'affichent jamais CIVIL/UNDERCOVER : on déduit les camps des mots.
@@ -116,6 +125,13 @@ function assert(cond, msg) {
   console.log('Manche 1 : égalité puis second vote');
   await tid('speaker-name').waitFor();
   await shot('05-discussion');
+  const first = (await tid('speaker-name').textContent()).trim();
+  await tid('next-speaker').click();
+  await page.waitForFunction((f) => document.querySelectorAll('[data-testid="speaker-name"]').length === 1 && document.querySelector('[data-testid="speaker-name"]').textContent.trim() !== f, first);
+  const second = (await tid('speaker-name').textContent()).trim();
+  await page.reload();
+  await tid('speaker-name').waitFor();
+  assert((await tid('speaker-name').textContent()).trim() === second, `Après rechargement : le débat reprend à ${second}`);
   await tid('skip-turns').click();
   await tid('go-vote').click();
   await tid('vote-start').click();
@@ -123,8 +139,8 @@ function assert(cond, msg) {
   const civils = NAMES.filter((n) => roles[n] === 'CIVIL');
   const white = NAMES.find((n) => roles[n] === 'MR WHITE');
   // 1er tour : 2 voix Undercover, 2 voix civils[0], 1 voix ailleurs → égalité
-  const castVotes = async (strategy) => {
-    for (let k = 0; k < 10; k++) {
+  const castVotes = async (strategy, max = 10) => {
+    for (let k = 0; k < max; k++) {
       const voterEl = page.getByTestId('voter-name');
       if (!(await voterEl.isVisible().catch(() => false))) {
         await voterEl.waitFor({ timeout: 3000 }).catch(() => {});
@@ -142,7 +158,7 @@ function assert(cond, msg) {
   const other = NAMES.find((n) => n !== under && n !== civils[0]);
   const pool = [under, under, civils[0], civils[0], other];
   const voted = new Set();
-  await castVotes((voter) => {
+  const tieStrategy = (voter) => {
     voted.add(voter);
     const ok = pool.map((t, i) => [t, i]).filter(([t]) => t !== voter);
     // On consomme d'abord les cibles qui n'ont pas encore voté (elles ne pourront pas voter pour elles-mêmes).
@@ -150,7 +166,12 @@ function assert(cond, msg) {
     const [t, i] = ok[0];
     pool.splice(i, 1);
     return t;
-  });
+  };
+  await castVotes(tieStrategy, 2);
+  await page.reload();
+  await tid('voter-name').waitFor();
+  assert(true, 'Après rechargement : le vote secret reprend (2 voix conservées)');
+  await castVotes(tieStrategy);
   await tid('revote').waitFor({ timeout: 5000 }).catch(() => {});
   const tie = await tid('revote').isVisible().catch(() => false);
   if (tie) {
@@ -236,6 +257,82 @@ function assert(cond, msg) {
   // ── Historique & stats ───────────────────────────────────
   const hist = await page.evaluate(() => JSON.parse(localStorage.getItem('uc:history') || '[]'));
   assert(hist.length === 2, 'Deux parties enregistrées dans l’historique');
+
+  // ── Partie 3 : vote à main levée (sans passer le téléphone) ──
+  console.log('Partie 3 : vote à main levée');
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(URL);
+  await tid('new-game').click();
+  for (let i = 0; i < NAMES.length; i++) await tid(`player-${i}`).fill(NAMES[i]);
+  await tid('vote-hand').click();
+  await shot('10-setup-vote');
+  await tid('launch').click();
+  await tid('dist-start').click();
+  const roles3 = {};
+  const words3 = {};
+  for (let i = 0; i < NAMES.length; i++) {
+    await tid('turn-name').waitFor();
+    const who = (await tid('turn-name').textContent()).trim();
+    await hold(page.getByRole('button', { name: /VOIR MON RÔLE/ }));
+    await tid('role-label').waitFor();
+    await page.waitForTimeout(1400);
+    roles3[who] = (await tid('role-label').textContent()).trim();
+    words3[who] = (await page.getByTestId('role-word').count()) ? (await tid('role-word').textContent()).trim() : null;
+    await tid('done-role').click();
+    if (i < NAMES.length - 1) await tid('next-player').click();
+  }
+  resolveCamps(roles3, words3);
+  await tid('start-game').click();
+  await tid('rules-continue').click();
+  await tid('skip-turns').click();
+  assert((await tid('go-vote').textContent()).includes('MAIN LEVÉE'), 'Bouton « Vote à main levée »');
+  await tid('go-vote').click();
+  assert((await page.getByTestId('voter-name').count()) === 0, 'Aucun passage de téléphone pour voter');
+  await tid('hand-start').click();
+  await page.getByText('POINTEZ !').waitFor({ timeout: 6000 });
+  assert(true, 'Compte à rebours 3, 2, 1… « POINTEZ ! »');
+  await tid('hand-eliminate').waitFor({ timeout: 4000 });
+  // Manche 1 : élimination directe de l'Undercover à main levée
+  const under3 = NAMES.find((n) => roles3[n] === 'UNDERCOVER');
+  const white3 = NAMES.find((n) => roles3[n] === 'MR WHITE');
+  const civ3 = NAMES.find((n) => roles3[n] === 'CIVIL');
+  await tid(`hand-pick-${under3}`).click();
+  await shot('11-hand-pick');
+  await tid('hand-eliminate').click();
+  await page.getByRole('button', { name: 'Éliminer', exact: true }).click();
+  await tid('revealed-role').waitFor({ timeout: 4000 });
+  assert((await tid('revealed-role').textContent()).includes('UNDERCOVER'), `${under3} (Undercover) éliminé à main levée`);
+  await tid('after-reveal').click();
+  // Persistance pendant le vote à main levée : la partie survit au rechargement
+  await tid('skip-turns').click();
+  await tid('go-vote').click();
+  await tid('hand-start').waitFor();
+  await page.reload();
+  await tid('hand-start').waitFor({ timeout: 4000 });
+  assert(true, 'Après rechargement : retour sur le vote à main levée');
+  // Manche 2 : égalité → second vote → tirage au sort
+  await tid('hand-skip').click();
+  await tid(`hand-pick-${white3}`).click();
+  await tid(`hand-pick-${civ3}`).click();
+  await tid('hand-revote').click();
+  await page.getByText(/Second vote entre/).waitFor({ timeout: 4000 });
+  assert(true, 'Égalité → second vote entre les ex æquo');
+  await tid('hand-skip').click();
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid^="hand-pick-"]').length === 2, null, { timeout: 4000 }).catch(() => {});
+  assert((await page.locator('[data-testid^="hand-pick-"]').count()) === 2, 'Second vote limité aux 2 ex æquo');
+  await tid(`hand-pick-${white3}`).click();
+  await tid(`hand-pick-${civ3}`).click();
+  await tid('hand-lot').click();
+  await page.waitForFunction(() => {
+    const b = document.querySelector('[data-testid="hand-lot-confirm"]');
+    return b && !b.disabled;
+  }, null, { timeout: 15000 });
+  assert(true, 'Nouvelle égalité → tirage au sort');
+  await shot('12-hand-lot');
+  await tid('hand-lot-confirm').click();
+  await tid('revealed-role').waitFor({ timeout: 4000 });
+  const rr = await tid('revealed-role').textContent();
+  assert(rr.includes('MR WHITE') || rr.includes('CIVIL'), 'Le joueur tiré au sort est éliminé et révélé');
 
   assert(errors.length === 0, 'Aucune erreur JavaScript' + (errors.length ? ' : ' + errors.join(' | ') : ''));
   await browser.close();

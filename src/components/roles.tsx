@@ -17,7 +17,7 @@ export const ROLE_META: Record<Role | 'agent', RoleMeta> = {
   civil: {
     label: 'CIVIL',
     short: 'Civil',
-    gradient: 'from-sky-400 via-blue-500 to-indigo-600',
+    gradient: 'from-sky-400 via-sky-600 to-teal-700',
     text: 'text-sky-300',
     ring: 'ring-sky-400/40',
     glow: 'shadow-[0_0_60px_-10px_rgba(56,189,248,0.7)]',
@@ -27,7 +27,7 @@ export const ROLE_META: Record<Role | 'agent', RoleMeta> = {
   undercover: {
     label: 'UNDERCOVER',
     short: 'Undercover',
-    gradient: 'from-rose-500 via-fuchsia-600 to-purple-700',
+    gradient: 'from-rose-500 via-rose-600 to-orange-700',
     text: 'text-rose-300',
     ring: 'ring-rose-400/40',
     glow: 'shadow-[0_0_60px_-10px_rgba(244,63,94,0.7)]',
@@ -47,10 +47,10 @@ export const ROLE_META: Record<Role | 'agent', RoleMeta> = {
   agent: {
     label: 'AGENT',
     short: 'Agent',
-    gradient: 'from-violet-500 via-indigo-600 to-blue-700',
-    text: 'text-violet-300',
-    ring: 'ring-violet-400/40',
-    glow: 'shadow-[0_0_60px_-10px_rgba(139,92,246,0.7)]',
+    gradient: 'from-amber-400 via-orange-600 to-amber-800',
+    text: 'text-amber-300',
+    ring: 'ring-amber-400/40',
+    glow: 'shadow-[0_0_60px_-10px_rgba(245,158,11,0.7)]',
     icon: <UserRound />,
     team: '',
   },
@@ -60,25 +60,25 @@ export const WINNER_META: Record<Winner, { title: string; subtitle: string; grad
   civils: {
     title: 'Victoire des Civils',
     subtitle: 'Tous les imposteurs ont été démasqués !',
-    gradient: 'from-sky-400 via-blue-500 to-indigo-500',
+    gradient: 'from-sky-400 via-sky-500 to-teal-600',
     emoji: '🛡️',
   },
   undercover: {
     title: 'Victoire des Undercover',
     subtitle: 'Ils se sont fondus dans la masse jusqu’au bout.',
-    gradient: 'from-rose-400 via-fuchsia-500 to-purple-600',
+    gradient: 'from-rose-400 via-rose-500 to-orange-600',
     emoji: '🎭',
   },
   mrwhite: {
     title: 'Victoire de Mr White',
     subtitle: 'Sans aucun mot, il a berné tout le monde !',
-    gradient: 'from-slate-400 via-slate-600 to-indigo-900',
+    gradient: 'from-slate-400 via-slate-600 to-stone-900',
     emoji: '👻',
   },
   imposteurs: {
     title: 'Victoire des Imposteurs',
     subtitle: 'Undercover et Mr White triomphent ensemble.',
-    gradient: 'from-rose-500 via-violet-600 to-slate-700',
+    gradient: 'from-rose-500 via-amber-600 to-slate-700',
     emoji: '🕶️',
   },
 };

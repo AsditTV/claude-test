@@ -58,4 +58,6 @@ export const KEYS = {
   recent: 'uc:recent',
   game: 'uc:game',
   vault: 'uc:vault',
+  vote: 'uc:vote',
+  speaker: 'uc:speaker',
 } as const;

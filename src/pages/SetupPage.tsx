@@ -3,14 +3,17 @@ import {
   AlertTriangle,
   Dice5,
   Gauge,
+  Hand,
   Layers,
   Play,
   Settings2,
   Shuffle,
+  Smartphone,
   Sparkles,
   Timer,
   Trash2,
   UserPlus,
+  Vote,
   Users,
   Wand2,
 } from 'lucide-react';
@@ -27,7 +30,7 @@ import type { Difficulty, GameSettings } from '../types';
 
 const DIFFICULTIES: { id: Difficulty; label: string; desc: string; color: string }[] = [
   { id: 'facile', label: 'Facile', desc: 'Mots très proches', color: 'from-emerald-400 to-teal-500' },
-  { id: 'normal', label: 'Normal', desc: 'Lien logique', color: 'from-violet-500 to-blue-500' },
+  { id: 'normal', label: 'Normal', desc: 'Lien logique', color: 'from-amber-400 to-orange-500' },
   { id: 'difficile', label: 'Difficile', desc: 'Subtil, débats garantis', color: 'from-rose-500 to-orange-500' },
 ];
 
@@ -125,7 +128,7 @@ export function SetupPage() {
                 aria-pressed={s.mode === m.id}
                 className={`flex w-32 shrink-0 flex-col items-start rounded-2xl border p-3 text-left transition ${
                   s.mode === m.id
-                    ? 'border-violet-400/60 bg-gradient-to-br from-violet-500/25 to-blue-500/15 shadow-[0_0_24px_-8px_rgba(139,92,246,0.9)]'
+                    ? 'sel-card'
                     : 'border-white/10 bg-white/[0.03]'
                 }`}
               >
@@ -225,7 +228,7 @@ export function SetupPage() {
                 setCount(n + 1);
                 setTimeout(() => inputs.current[n]?.focus(), 50);
               }}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 py-3 text-sm font-medium text-slate-400 hover:border-violet-400/50 hover:text-violet-200"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 py-3 text-sm font-medium text-slate-400 hover:border-amber-400/50 hover:text-amber-200"
             >
               <UserPlus size={16} /> Ajouter un joueur
             </button>
@@ -367,12 +370,42 @@ export function SetupPage() {
                 }`}
               >
                 {s.difficulty === d.id && (
-                  <motion.span layoutId="diff" className={`absolute inset-0 bg-gradient-to-br opacity-30 ${d.color}`} />
+                  <motion.span layoutId="diff" className={`absolute inset-0 bg-gradient-to-br ${d.color}`} style={{ opacity: 0.3 }} />
                 )}
                 <span className="relative block font-display font-bold text-white">{d.label}</span>
-                <span className="relative block text-[11px] leading-tight text-slate-400">{d.desc}</span>
+                <span className={`relative block text-[11px] leading-tight ${s.difficulty === d.id ? 'text-white/85' : 'text-slate-400'}`}>{d.desc}</span>
               </motion.button>
             ))}
+          </div>
+        </Card>
+
+        {/* Type de vote */}
+        <Card>
+          <SectionTitle icon={<Vote size={18} />}>Type de vote</SectionTitle>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { v: false, icon: <Hand size={22} />, label: 'Main levée', desc: 'Tout le monde pointe en même temps. Pas besoin de passer le téléphone.', id: 'vote-hand' },
+              { v: true, icon: <Smartphone size={22} />, label: 'Vote secret', desc: 'Chacun vote en cachette, on se passe le téléphone.', id: 'vote-secret' },
+            ].map((o) => {
+              const on = s.options.votesEnabled === o.v;
+              return (
+                <motion.button
+                  key={o.id}
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => setOption('votesEnabled', o.v)}
+                  aria-pressed={on}
+                  data-testid={o.id}
+                  className={`flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition ${
+                    on ? 'sel-card' : 'border-white/10 bg-white/[0.03]'
+                  }`}
+                >
+                  <span className={on ? 'text-accent' : 'text-slate-400'}>{o.icon}</span>
+                  <span className="font-display text-sm font-bold text-white">{o.label}</span>
+                  <span className="text-[11px] leading-tight text-slate-400">{o.desc}</span>
+                </motion.button>
+              );
+            })}
           </div>
         </Card>
 
@@ -380,7 +413,6 @@ export function SetupPage() {
         <Card>
           <SectionTitle icon={<Settings2 size={18} />}>Options</SectionTitle>
           <div className="space-y-2">
-            <Toggle checked={s.options.votesEnabled} onChange={(v) => setOption('votesEnabled', v)} label="Votes secrets" desc="Chacun vote à son tour sur le téléphone. Sinon : vote à main levée." />
             <Toggle checked={s.options.randomOrder} onChange={(v) => setOption('randomOrder', v)} label="Ordre de passage aléatoire" desc="Nouvel ordre de parole à chaque manche" />
             <Toggle checked={s.options.cluesEnabled} onChange={(v) => setOption('cluesEnabled', v)} label="Indice pour Mr White" desc="Mr White découvre la catégorie du mot" />
             <Toggle checked={s.options.showRules} onChange={(v) => setOption('showRules', v)} label="Afficher les règles" desc="Avant la première manche" />
@@ -412,8 +444,8 @@ function CompositionBar({ civils, undercover, mrWhite }: { civils: number; under
   return (
     <div>
       <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-white/5">
-        {seg(civils, 'bg-gradient-to-r from-sky-400 to-blue-500', 'c')}
-        {seg(undercover, 'bg-gradient-to-r from-rose-500 to-fuchsia-600', 'u')}
+        {seg(civils, 'bg-gradient-to-r from-sky-400 to-teal-500', 'c')}
+        {seg(undercover, 'bg-gradient-to-r from-rose-500 to-rose-600', 'u')}
         {seg(mrWhite, 'bg-gradient-to-r from-slate-200 to-slate-400', 'w')}
       </div>
       <div className="mt-2 flex justify-between text-xs text-slate-400">

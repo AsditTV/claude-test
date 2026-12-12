@@ -6,8 +6,18 @@ import { Avatar, Button, ConfirmModal } from '../components/ui';
 import { useGame } from '../hooks/useGame';
 import { tallyVotes, type Tally } from '../utils/game';
 import { pick } from '../utils/random';
+import { KEYS, readJSON, writeJSON } from '../utils/storage';
 
 type Step = 'intro' | 'pass' | 'choose' | 'counting' | 'tally' | 'lot';
+
+interface SavedVote {
+  key: string;
+  step: Step;
+  voteRound: 1 | 2;
+  candidates: string[];
+  voterIdx: number;
+  votes: Record<string, string>;
+}
 
 /** Vote secret, joueur par joueur, avec second tour en cas d'égalité puis tirage au sort. */
 export function VotePage() {
@@ -20,13 +30,27 @@ export function VotePage() {
   }, [g]);
   const name = (id: string) => g.players.find((p) => p.id === id)?.name ?? '?';
 
-  const [step, setStep] = useState<Step>('intro');
-  const [voteRound, setVoteRound] = useState<1 | 2>(1);
-  const [candidates, setCandidates] = useState<string[]>(alive);
-  const [voterIdx, setVoterIdx] = useState(0);
-  const [votes, setVotes] = useState<Record<string, string>>({});
+  // Reprise d'un vote en cours (téléphone éteint, appli fermée…).
+  const saveKey = `${g.id}-${g.round}`;
+  const [saved] = useState(() => {
+    const v = readJSON<SavedVote | null>(KEYS.vote, null);
+    return v && v.key === saveKey ? v : null;
+  });
+  // Un vote interrompu reprend sur l'écran « passe le téléphone » : jamais directement sur un choix.
+  const resumeStep = (s: Step): Step => (s === 'choose' ? 'pass' : s === 'counting' || s === 'lot' ? 'tally' : s);
+  const [step, setStep] = useState<Step>(saved ? resumeStep(saved.step) : 'intro');
+  const [voteRound, setVoteRound] = useState<1 | 2>(saved?.voteRound ?? 1);
+  const [candidates, setCandidates] = useState<string[]>(saved?.candidates ?? alive);
+  const [voterIdx, setVoterIdx] = useState(saved?.voterIdx ?? 0);
+  const [votes, setVotes] = useState<Record<string, string>>(saved?.votes ?? {});
   const [target, setTarget] = useState<string | null>(null);
-  const [tally, setTally] = useState<Tally | null>(null);
+  const [tally, setTally] = useState<Tally | null>(() =>
+    saved && resumeStep(saved.step) === 'tally' ? tallyVotes(saved.votes, saved.candidates) : null,
+  );
+
+  useEffect(() => {
+    writeJSON(KEYS.vote, { key: saveKey, step, voteRound, candidates, voterIdx, votes } satisfies SavedVote);
+  }, [saveKey, step, voteRound, candidates, voterIdx, votes]);
 
   const voter = alive[voterIdx];
 
@@ -78,7 +102,7 @@ export function VotePage() {
           {step === 'intro' && (
             <>
               <Center>
-                <Icon className="from-violet-500 to-blue-500">
+                <Icon className="from-amber-400 to-orange-600">
                   <Lock size={40} />
                 </Icon>
                 <h1 className="font-display text-3xl font-black">Vote secret</h1>
@@ -149,7 +173,7 @@ export function VotePage() {
           {step === 'counting' && (
             <Center>
               <motion.div animate={{ rotate: 360 }} transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}>
-                <Scale size={64} className="text-violet-300" />
+                <Scale size={64} className="text-amber-300" />
               </motion.div>
               <h1 className="mt-6 font-display text-3xl font-black">Dépouillement…</h1>
             </Center>

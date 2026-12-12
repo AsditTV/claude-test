@@ -17,7 +17,7 @@ export function RoleFlipCard({ flipped, card, playerName }: { flipped: boolean; 
         transition={{ type: 'spring', stiffness: 120, damping: 16 }}
       >
         {/* Dos de la carte */}
-        <div className="backface-hidden absolute inset-0 overflow-hidden rounded-[2rem] border border-white/15 bg-gradient-to-br from-violet-700 via-indigo-700 to-blue-800 shadow-2xl">
+        <div className="backface-hidden absolute inset-0 overflow-hidden rounded-[2rem] border border-white/15 bg-gradient-to-br from-amber-700 via-orange-700 to-teal-800 shadow-2xl">
           <div
             className="absolute inset-0 opacity-20"
             style={{

@@ -8,14 +8,14 @@ import { ConfirmModal } from './ui';
 export function Background() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#1b1450_0%,#0a0a1f_45%,#05050f_100%)]" />
-      <div className="animate-float absolute -top-32 -left-24 h-96 w-96 rounded-full bg-violet-600/25 blur-[100px]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2b1a08_0%,#120f0c_45%,#0b0908_100%)]" />
+      <div className="animate-float absolute -top-32 -left-24 h-96 w-96 rounded-full bg-amber-600/20 blur-[100px]" />
       <div
-        className="animate-float absolute top-1/3 -right-32 h-[28rem] w-[28rem] rounded-full bg-blue-600/20 blur-[110px]"
+        className="animate-float absolute top-1/3 -right-32 h-[28rem] w-[28rem] rounded-full bg-teal-600/20 blur-[110px]"
         style={{ animationDelay: '-3s' }}
       />
       <div
-        className="animate-float absolute -bottom-40 left-1/4 h-96 w-96 rounded-full bg-fuchsia-600/15 blur-[110px]"
+        className="animate-float absolute -bottom-40 left-1/4 h-96 w-96 rounded-full bg-rose-600/15 blur-[110px]"
         style={{ animationDelay: '-6s' }}
       />
       <div

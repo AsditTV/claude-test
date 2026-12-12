@@ -17,7 +17,7 @@ interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onC
 }
 
 const variants: Record<Variant, string> = {
-  primary: 'btn-glow text-white',
+  primary: 'btn-glow text-night-950',
   secondary: 'glass text-slate-100 hover:bg-white/10',
   ghost: 'text-slate-300 hover:bg-white/5 hover:text-white',
   danger: 'bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-lg shadow-rose-900/40',
@@ -127,11 +127,11 @@ export function HoldButton({ children, onComplete, duration = 700, icon, classNa
           if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) begin();
         }}
         onKeyUp={stop}
-        className="btn-glow relative flex h-16 w-full select-none items-center justify-center gap-3 overflow-hidden rounded-2xl font-display text-lg font-bold tracking-wide text-white"
+        className="btn-glow relative flex h-16 w-full select-none items-center justify-center gap-3 overflow-hidden rounded-2xl font-display text-lg font-bold tracking-wide text-night-950"
         style={{ WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
       >
         <span
-          className="absolute inset-y-0 left-0 bg-white/25"
+          className="absolute inset-y-0 left-0 bg-white/40"
           style={{ width: `${progress * 100}%`, transition: progress === 0 ? 'width .2s' : 'none' }}
         />
         <span className="relative flex items-center gap-3">
@@ -154,7 +154,7 @@ export function SectionTitle({ icon, children, right }: { icon?: ReactNode; chil
   return (
     <div className="mb-4 flex items-center justify-between gap-3">
       <h2 className="flex items-center gap-2.5 font-display text-lg font-bold text-white">
-        {icon && <span className="grid h-8 w-8 place-items-center rounded-lg bg-violet-500/15 text-violet-300">{icon}</span>}
+        {icon && <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-500/15 text-amber-300">{icon}</span>}
         {children}
       </h2>
       {right}
@@ -244,7 +244,7 @@ export function Toggle({
         {desc && <span className="block text-xs text-slate-500">{desc}</span>}
       </span>
       <span
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${checked ? 'bg-gradient-to-r from-violet-500 to-blue-500' : 'bg-white/10'}`}
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${checked ? 'bg-gradient-to-r from-amber-400 to-orange-600' : 'bg-white/10'}`}
       >
         <motion.span
           layout
@@ -351,13 +351,13 @@ export function ConfirmModal({
 // ── Avatar ────────────────────────────────────────────────────
 
 const AVATAR_COLORS = [
-  'from-violet-500 to-fuchsia-500',
-  'from-blue-500 to-cyan-400',
+  'from-amber-500 to-rose-500',
+  'from-teal-500 to-teal-400',
   'from-emerald-400 to-teal-600',
   'from-amber-400 to-orange-500',
   'from-rose-500 to-pink-500',
-  'from-indigo-500 to-violet-500',
-  'from-sky-400 to-blue-600',
+  'from-orange-500 to-amber-500',
+  'from-sky-400 to-teal-600',
   'from-lime-400 to-emerald-500',
 ];
 
@@ -401,7 +401,7 @@ export function Chip({
       aria-pressed={active}
       className={`rounded-xl border px-3 py-2 text-sm font-medium transition ${
         active
-          ? 'border-violet-400/60 bg-violet-500/20 text-white shadow-[0_0_20px_-6px_rgba(139,92,246,0.8)]'
+          ? 'border-amber-400/60 bg-amber-500/20 text-white shadow-[0_0_20px_-6px_rgba(245,158,11,0.8)]'
           : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-slate-200'
       } ${className}`}
     >

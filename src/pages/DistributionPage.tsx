@@ -79,7 +79,7 @@ export function DistributionPage() {
               <motion.div
                 animate={{ rotate: [0, -10, 10, -6, 0] }}
                 transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 1.4 }}
-                className="mb-8 grid h-24 w-24 place-items-center rounded-3xl bg-gradient-to-br from-violet-500 to-blue-500 shadow-2xl shadow-violet-900/50"
+                className="mb-8 grid h-24 w-24 place-items-center rounded-3xl bg-gradient-to-br from-amber-400 to-orange-600 shadow-2xl shadow-amber-900/50"
               >
                 <Smartphone size={44} />
               </motion.div>
@@ -153,7 +153,7 @@ export function DistributionPage() {
                 initial={{ x: -30, rotate: -15 }}
                 animate={{ x: [-30, 30, -30], rotate: [-15, 15, -15] }}
                 transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-                className="mb-8 text-violet-300"
+                className="mb-8 text-amber-300"
               >
                 <Hand size={64} strokeWidth={1.5} />
               </motion.div>
@@ -204,7 +204,7 @@ function Progress({ total, done }: { total: number; done: number }) {
       {Array.from({ length: total }, (_, i) => (
         <div key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
           <motion.div
-            className="h-full bg-gradient-to-r from-violet-400 to-blue-400"
+            className="h-full bg-gradient-to-r from-amber-400 to-teal-400"
             initial={false}
             animate={{ width: i < done ? '100%' : '0%' }}
           />
